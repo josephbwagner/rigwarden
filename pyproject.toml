@@ -1,0 +1,109 @@
+[project]
+name = "rigwarden"
+version = "0.1.0.dev0"
+description = "Offline-first Linux HF station toolkit: one service guards the radio, every app shares it."
+readme = "README.md"
+license = "Unlicense"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+# Runtime is deliberately stdlib-only (see docs/dev/DECISIONS.md).
+# Optional extras (e.g. meshtastic) are added as [project.optional-dependencies]
+# when the feature that needs them is implemented.
+dependencies = []
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Ham Radio",
+]
+
+[project.urls]
+Repository = "https://github.com/josephbwagner/rigwarden"
+Changelog = "https://github.com/josephbwagner/rigwarden/blob/master/CHANGELOG.md"
+
+[project.scripts]
+rigwarden = "rigwarden.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pip-audit",
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["local"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # import sorting
+    "B",       # bugbear: likely bugs
+    "UP",      # pyupgrade: modern syntax for the minimum Python
+    "SIM",     # simplifications
+    "S",       # security (bandit rules)
+    "C4",      # comprehensions
+    "PTH",     # prefer pathlib
+    "RET",     # return statements
+    "PT",      # pytest style
+    "RUF",     # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use bare asserts by design.
+"tests/**" = ["S101"]
+# Dev tooling runs fixed, trusted commands.
+"tools/**" = ["S603", "S607"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src", "tests", "tools"]
+warn_unreachable = true
+# Relaxations, if ever needed, go in per-module [[tool.mypy.overrides]] blocks,
+# each with a comment giving the reason. Never relax safety-critical modules
+# (listed in [tool.rigwarden.dev] below).
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not radio"]
+markers = [
+    "radio: needs a real radio attached (into a dummy load); run explicitly with -m radio",
+]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+branch = true
+source = ["rigwarden"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
+
+# ---------------------------------------------------------------- project dev policy
+[tool.rigwarden.dev]
+# Modules that must keep 100% branch coverage and must never get mypy relaxations
+# (listen-only, rig client, retention, setup/undo, ...). Add each one when it is
+# created. tools/dev.py fails if a listed path does not exist, so renames can't
+# silently drop enforcement.
+safety_critical = []

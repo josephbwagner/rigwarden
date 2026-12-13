@@ -1,0 +1,13 @@
+# Extend gitleaks' default rules; only skip directories that are never committed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Untracked, generated or private directories"
+paths = [
+  '''^\.venv/''',
+  '''^local/''',
+  '''(^|/)__pycache__/''',
+  '''^\.(mypy|ruff|pytest)_cache/''',
+  '''^htmlcov/''',
+]

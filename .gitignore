@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------- rigwarden
+# Private station data (callsign, locations, recordings, baseline). NEVER commit.
+# Never run `git clean -x` in this repo: it would delete local/.
+/local/

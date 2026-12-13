@@ -1,0 +1,24 @@
+name: Feature
+description: A feature from docs/dev/REQUIREMENTS.md, or a proposal for a new one.
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The requirement and its acceptance criteria live in `docs/dev/REQUIREMENTS.md`, not here.
+        This issue tracks the *work*; break it into sub-issues for implementation tasks.
+  - type: input
+    id: feature-id
+    attributes:
+      label: Feature ID
+      description: e.g. F-12. Leave empty for a new proposal.
+  - type: input
+    id: requirement-link
+    attributes:
+      label: Link to the requirement
+      placeholder: https://github.com/josephbwagner/rigwarden/blob/master/docs/dev/REQUIREMENTS.md#f-12-...
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal (new features only)
+      description: The problem it solves and why it belongs in rigwarden.

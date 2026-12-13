@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_call: # reused by release.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality (lint, types, tests, coverage, audits, secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history for the gitleaks history scan
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run tools/dev.py check
+
+  test:
+    # GitHub's hosted Linux runners are Ubuntu only, so each supported distro runs
+    # as a container job (in parallel), using that distro's own Python.
+    name: Tests (${{ matrix.distro.name }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.distro.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - name: Arch
+            image: archlinux:latest
+            install: pacman -Syu --noconfirm --needed python git
+          - name: Fedora
+            image: fedora:latest
+            install: dnf install -y python3 git
+          - name: Debian 13
+            image: debian:trixie
+            install: apt-get update && apt-get install -y --no-install-recommends python3 git ca-certificates
+          - name: Ubuntu 26.04
+            image: ubuntu:26.04
+            install: apt-get update && apt-get install -y --no-install-recommends python3 git ca-certificates
+    env:
+      UV_PYTHON: python3 # the distro's interpreter, not .python-version
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - run: ${{ matrix.distro.install }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: python3 --version
+      - run: uv sync --locked
+      - run: uv run pytest --cov --cov-report=term
