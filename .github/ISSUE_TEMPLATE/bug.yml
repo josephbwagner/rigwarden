@@ -1,0 +1,62 @@
+name: Bug report
+description: Something doesn't work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Don't paste your callsign, coordinates or grid square.**
+        `rigwarden diag` summaries are designed to be safe to share, but please check before posting.
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Symptom
+      description: What did you observe? Describe it the way TROUBLESHOOTING.md entries are titled (e.g. "radio won't key").
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. rigwarden mode js8
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rigwarden version
+      description: Output of `rigwarden --version`
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distro and version
+      placeholder: e.g. Arch (Omarchy), Fedora 44, Debian 13
+    validations:
+      required: true
+  - type: input
+    id: radio
+    attributes:
+      label: Radio and interface
+      placeholder: e.g. Xiegu X5105 + DE19
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics summary
+      description: The "suspicious findings" summary printed by `rigwarden diag` (once available).
+      render: text
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Transmit safety
+      options:
+        - label: This bug may cause unintended transmission (it will be treated as top priority)

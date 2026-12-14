@@ -1,0 +1,62 @@
+# Install once per clone:  uv run pre-commit install
+# Python tools run from the uv-locked venv (`language: system` + `uv run`), so their
+# versions come only from uv.lock: one source of truth, shared with CI.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: ["--markdown-linebreak-ext=md"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
+    hooks:
+      - id: gitleaks # staged changes, at commit time
+      # Same pinned gitleaks, run by `tools/dev.py check` (and so by CI):
+      - id: gitleaks
+        alias: gitleaks-tree
+        name: gitleaks (working tree)
+        entry: gitleaks dir --redact --verbose --no-banner
+        stages: [manual]
+      - id: gitleaks
+        alias: gitleaks-history
+        name: gitleaks (full git history)
+        entry: gitleaks git --redact --verbose --no-banner
+        stages: [manual]
+
+  - repo: local
+    hooks:
+      - id: private-data-guard
+        name: private-data guard
+        entry: uv run --quiet tools/private_data_guard.py
+        language: system
+        types: [text]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --quiet ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --quiet ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy --strict
+        entry: uv run --quiet mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pytest-fast
+        name: pytest (fast)
+        entry: uv run --quiet pytest -q -x --no-cov
+        language: system
+        types: [python]
+        pass_filenames: false
