@@ -13,3 +13,5 @@ counts as MAJOR, MINOR and PATCH).
 - GitHub Actions CI (quality job + Arch/Fedora/Debian/Ubuntu test matrix), tag-driven release
   workflow and Dependabot.
 - Issue forms (bug, feature) and pull request template.
+- Developer documentation: requirements, design, decisions and implementation plan in
+  `docs/dev/`, with the original planning document archived.

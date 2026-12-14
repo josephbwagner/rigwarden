@@ -6,8 +6,8 @@ the radio, every application shares it, and unattended listening can never trans
 Hamlib-supported radio with USB audio and CAT control should work; the **Xiegu X5105 + DE19** is
 the reference (tested) configuration.
 
-> **Status: early development.** Nothing is usable yet. The design is being written in
-> [`docs/dev/`](docs/dev/), and progress is tracked in the GitHub Project.
+> **Status: early development.** Nothing is usable yet. Requirements, design, decisions and the
+> build plan are in [`docs/dev/`](docs/dev/); progress is tracked in the GitHub Project.
 
 - Contributing and development setup: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Changes: [`CHANGELOG.md`](CHANGELOG.md)
